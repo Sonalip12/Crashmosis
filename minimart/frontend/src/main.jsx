@@ -3,23 +3,49 @@ import { createRoot } from "react-dom/client";
 import "./shop.css";
 import campaign from "./campaign.webp";
 
-const products = [
-  ["Overtime jersey", 1299, "Clothing", "Chilli red"],
-  ["All Star cap", 599, "Accessories", "Midnight"],
-  ["Daydream headphones", 2499, "Tech", "Oat milk"],
-  ["Circuit runners", 2799, "Shoes", "Silver"],
-  ["Sling bag", 899, "Accessories", "Cobalt"],
-  ["Cherry tee", 799, "Clothing", "Butter"],
-  ["Oval shades", 699, "Accessories", "Black"],
-  ["Wide leg jeans", 1699, "Clothing", "Stonewash"],
-  ["Pocket digicam", 3999, "Tech", "Cherry"],
-].map(([name, price, category, color], id) => ({
-  id,
-  name,
-  price,
-  category,
-  color,
-}));
+function App() {
+  const [products, setProducts] = useState(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/products")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Backend error");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setProducts(data);
+      })
+      .catch((error) => {
+        console.error(error);
+        setError(true);
+      });
+  }, []);
+
+  if (error) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "150px" }}>
+        <h1>Oops!</h1>
+        <h2>Unable to load products</h2>
+        <p>Our store is temporarily unavailable.</p>
+        <button
+          className="cta"
+          onClick={() => window.location.reload()}
+        >
+          Try Again
+        </button>
+      </div>
+    );
+  }
+
+  if (products === null) {
+    return <h2>Loading products...</h2>;
+  }
+
+  return <Storefront products={products} />;
+}
 
 const money = (n) => "₹" + n.toLocaleString("en-IN");
 function Photo({ id }) {
@@ -33,7 +59,7 @@ function Photo({ id }) {
     />
   );
 }
-function App() {
+function Storefront({ products }) {
   const [query, search] = useState("");
   const [category, select] = useState("All");
   const [panel, open] = useState("");
