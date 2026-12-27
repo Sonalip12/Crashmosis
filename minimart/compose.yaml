@@ -20,5 +20,24 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build: ./backend
+    image: minimart-backend:1.0
+    container_name: minimart-backend
+
+    environment:
+      DB_HOST: database
+      DB_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    depends_on:
+      database:
+        condition: service_healthy
+
 volumes:
   postgres_data:
