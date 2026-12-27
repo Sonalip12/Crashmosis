@@ -39,5 +39,16 @@ services:
       database:
         condition: service_healthy
 
+  frontend:
+    build: ./frontend
+    image: minimart-frontend:1.0
+    container_name: minimart-frontend
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
