@@ -1,9 +1,18 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+import psycopg
+from psycopg.rows import dict_row
+from dotenv import load_dotenv
+from pathlib import Path
+import os
+
+# Load environment variables
+env_path = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(env_path)
 
 app = FastAPI(title="MiniMart API")
 
-# Allow frontend to communicate with backend
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -14,7 +23,20 @@ app.add_middleware(
 )
 
 
-# Health Check API
+# Database connection
+def get_connection():
+    return psycopg.connect(
+        host=os.getenv("DB_HOST", "127.0.0.1"),
+        port=os.getenv("DB_PORT", "5432"),
+        dbname=os.environ["POSTGRES_DB"],
+        user=os.environ["POSTGRES_USER"],
+        password=os.environ["POSTGRES_PASSWORD"],
+        connect_timeout=3,
+        row_factory=dict_row
+    )
+
+
+# Backend health check
 @app.get("/health")
 def health_check():
     return {
@@ -23,75 +45,41 @@ def health_check():
     }
 
 
-# Product Catalogue
-products = [
-    {
-        "id": 0,
-        "name": "Overtime jersey",
-        "price": 1299,
-        "category": "Clothing",
-        "color": "Chilli red"
-    },
-    {
-        "id": 1,
-        "name": "All Star cap",
-        "price": 599,
-        "category": "Accessories",
-        "color": "Midnight"
-    },
-    {
-        "id": 2,
-        "name": "Daydream headphones",
-        "price": 2499,
-        "category": "Tech",
-        "color": "Oat milk"
-    },
-    {
-        "id": 3,
-        "name": "Circuit runners",
-        "price": 2799,
-        "category": "Shoes",
-        "color": "Silver"
-    },
-    {
-        "id": 4,
-        "name": "Sling bag",
-        "price": 899,
-        "category": "Accessories",
-        "color": "Cobalt"
-    },
-    {
-        "id": 5,
-        "name": "Cherry tee",
-        "price": 799,
-        "category": "Clothing",
-        "color": "Butter"
-    },
-    {
-        "id": 6,
-        "name": "Oval shades",
-        "price": 699,
-        "category": "Accessories",
-        "color": "Black"
-    },
-    {
-        "id": 7,
-        "name": "Wide leg jeans",
-        "price": 1699,
-        "category": "Clothing",
-        "color": "Stonewash"
-    },
-    {
-        "id": 8,
-        "name": "Pocket digicam",
-        "price": 3999,
-        "category": "Tech",
-        "color": "Cherry"
-    }
-]
+# Database health check
+@app.get("/db-health")
+def database_health():
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT 1")
+                cursor.fetchone()
+
+        return {
+            "database": "PostgreSQL",
+            "status": "healthy"
+        }
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Database unavailable"
+        )
 
 
-# Products API
+# Fetch products from PostgreSQL
 @app.get("/products")
 def get_products():
-    return products
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "SELECT id, name, price, category, color "
+                    "FROM products ORDER BY id"
+                )
+                return cursor.fetchall()
+
+    except psycopg.Error:
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to retrieve products"
+        )
