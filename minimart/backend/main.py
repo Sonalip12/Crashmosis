@@ -4,6 +4,7 @@ import psycopg
 from psycopg.rows import dict_row
 from dotenv import load_dotenv
 from pathlib import Path
+from prometheus_client import make_asgi_app
 import os
 
 # Load environment variables
@@ -11,6 +12,11 @@ env_path = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(env_path)
 
 app = FastAPI(title="MiniMart API")
+
+# Prometheus monitoring endpoint
+metrics_app = make_asgi_app()
+
+app.mount("/metrics", metrics_app)
 
 # CORS configuration
 app.add_middleware(
