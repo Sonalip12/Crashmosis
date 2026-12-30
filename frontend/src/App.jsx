@@ -10,6 +10,7 @@ export default function App() {
   const [selected, select] = useState(null);
   const [active, setActive] = useState(false);
   const [second, setSecond] = useState(false);
+  const [third, setThird] = useState(false);
   const modal = useRef(null);
   function open(id) {
     select(id);
@@ -115,7 +116,7 @@ export default function App() {
       <main>
         <Home hidden={library} />
         <IncidentLibrary
-          active={[active, second]}
+          active={[active, second, third]}
           hidden={!library}
           open={open}
         />
@@ -133,7 +134,7 @@ export default function App() {
       <dialog
         ref={modal}
         aria-label={
-          selected === 0 || selected === 1
+          selected === 0 || selected === 1 || selected === 2
             ? "MiniMart live lab"
             : "Practice guide"
         }
@@ -145,17 +146,21 @@ export default function App() {
         <LiveIncident
           visible={selected === 0}
           onActive={setActive}
-          blocked={second}
+          blocked={second || third}
         />{" "}
         <LiveIncident
           wrong
           visible={selected === 1}
           onActive={setSecond}
-          blocked={active}
+          blocked={active || third}
         />
-        {selected !== 0 && selected !== 1 && (
-          <Briefing key={selected} index={selected} />
-        )}
+        <LiveIncident
+          pressure
+          visible={selected === 2}
+          onActive={setThird}
+          blocked={active || second}
+        />
+        {selected === "guide" && <Briefing key={selected} index={selected} />}
       </dialog>
     </>
   );

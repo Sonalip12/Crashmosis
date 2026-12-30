@@ -9,18 +9,27 @@ const first = [
 ];
 const intro =
   "MiniMart · restricted console\nType help for commands. Use ↑ and ↓ for history.";
-export default function LabConsole({ request, disabled, wrong }) {
-  const commands = wrong
+export default function LabConsole({ request, disabled, wrong, pressure }) {
+  const commands = pressure
     ? [
         "docker ps",
         "docker ps -a",
-        "show backend",
-        "show upstream",
-        "check proxy",
-        "nginx -t",
-        "nginx -s reload",
+        "show cpu",
+        "show jobs",
+        "check products",
+        "stop batch",
       ]
-    : first;
+    : wrong
+      ? [
+          "docker ps",
+          "docker ps -a",
+          "show backend",
+          "show upstream",
+          "check proxy",
+          "nginx -t",
+          "nginx -s reload",
+        ]
+      : first;
 
   const [entries, write] = useState([intro]);
   const [draft, edit] = useState("");
@@ -99,7 +108,7 @@ export default function LabConsole({ request, disabled, wrong }) {
     <section className="shell" aria-label="MiniMart terminal">
       <div className="shellhead">
         <span>✦ &nbsp; Lab terminal</span>
-        <span>{wrong ? "INC–002" : "INC–001"}</span>
+        <span>{pressure ? "INC–003" : wrong ? "INC–002" : "INC–001"}</span>
       </div>
       <div className="output" role="log" tabIndex="0" ref={pane}>
         {entries.map((line, i) => (

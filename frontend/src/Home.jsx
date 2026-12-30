@@ -396,8 +396,8 @@ function Introduction() {
           part failed and how to bring it back.
         </p>
         <p>
-          Two live labs and one practice case share the same MiniMart setup.
-          Explore them without changing your running services.
+          Three live labs share the same MiniMart setup. Explore them without
+          changing your running services.
         </p>
       </div>
     </section>

@@ -111,3 +111,26 @@ def reset_wrong_turn():
 @app.post("/incidents/INC-002/terminal", dependencies=[Depends(exclusive)])
 def terminal_wrong_turn(payload: dict):
     return operate(lambda: wrong_turn.terminal(payload))
+
+
+import pressure
+
+
+@app.post("/incidents/INC-003/start", dependencies=[Depends(exclusive)])
+def start_pressure():
+    return operate(pressure.start)
+
+
+@app.get("/incidents/INC-003/verify", dependencies=[Depends(exclusive)])
+def verify_pressure():
+    return operate(pressure.verify)
+
+
+@app.post("/incidents/INC-003/reset", dependencies=[Depends(exclusive)])
+def reset_pressure():
+    return operate(pressure.reset)
+
+
+@app.post("/incidents/INC-003/terminal", dependencies=[Depends(exclusive)])
+def terminal_pressure(payload: dict):
+    return operate(lambda: pressure.terminal(payload))
