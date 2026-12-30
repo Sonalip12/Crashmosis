@@ -1,0 +1,87 @@
+dialog:has(.live:not([hidden])) {
+  width: min(94%, 615px);
+  padding: clamp(19px, 4vw, 34px);
+}
+.live h2 {
+  font-size: clamp(33px, 6vw, 50px);
+  margin: 14px 0;
+}
+.live .clock,
+.live .paths div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.live .clock {
+  color: #d1ff91;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.live p,
+.live label,
+.live [role="status"] {
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 12px 0;
+  color: #ddd2ef;
+}
+.live input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  color: white;
+  background: #15101f;
+  border: 1px solid #766491;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 6px 0 14px;
+  cursor: text;
+}
+.live .controls {
+  display: flex;
+  gap: 8px;
+}
+.live button {
+  float: none;
+  font-size: 16px;
+  border: 1px solid #ad96cf;
+  border-radius: 28px;
+  flex: 1;
+  padding: 10px 0;
+  color: #eee4ff;
+}
+.live button:first-child {
+  background: #cffb95;
+  color: #160e23;
+  border-color: transparent;
+}
+.live button:disabled {
+  opacity: 0.55;
+}
+.live button:enabled:hover {
+  box-shadow: 0 0 16px #ceafff55;
+}
+.live [role="status"] {
+  color: #e9ccff;
+}
+.live .paths {
+  font-size: 14px;
+  margin: 14px 0;
+  background: #161121;
+  border-radius: 15px;
+  padding: 8px 15px;
+}
+.live .paths div {
+  padding: 5px 0;
+}
+.live [data-pass="true"] {
+  color: #cffb95;
+}
+.live [data-pass="false"] {
+  color: #ff9eae;
+}
+.live details {
+  margin-top: 15px;
+}

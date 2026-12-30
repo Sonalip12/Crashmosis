@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useState, useRef } from "react";
 import { flushSync } from "react-dom";
+import LiveIncident from "./LiveIncident";
 import Home from "./Home";
 import { IncidentLibrary, Briefing } from "./Incidents";
 import { startEffects } from "./motion";
@@ -7,6 +8,7 @@ const inLibrary = () => location.hash === "#/incidents";
 export default function App() {
   const [library, setLibrary] = useState(inLibrary);
   const [selected, select] = useState(null);
+  const [active, setActive] = useState(false);
   const modal = useRef(null);
   function open(id) {
     select(id);
@@ -15,13 +17,11 @@ export default function App() {
   function guide() {
     if (library) open("guide");
     else
-      document
-        .querySelector("#walk")
-        .scrollIntoView({
-          behavior: document.documentElement.classList.contains("still")
-            ? "instant"
-            : "smooth",
-        });
+      document.querySelector("#walk").scrollIntoView({
+        behavior: document.documentElement.classList.contains("still")
+          ? "instant"
+          : "smooth",
+      });
   }
   useLayoutEffect(() => {
     const effects = startEffects();
@@ -113,12 +113,12 @@ export default function App() {
       </header>
       <main>
         <Home hidden={library} />
-        <IncidentLibrary hidden={!library} open={open} />
+        <IncidentLibrary active={active} hidden={!library} open={open} />
       </main>
       <footer>
         <span>
           {library
-            ? "Practice mode • Recorded evidence"
+            ? "MiniMart • Local incident lab"
             : "MiniMart • Infrastructure incident lab"}
         </span>
         <a href="http://127.0.0.1:8080/" target="_blank" rel="noopener">
@@ -127,13 +127,14 @@ export default function App() {
       </footer>
       <dialog
         ref={modal}
-        aria-label="Practice guide"
+        aria-label={selected === 0 ? "INC-001 live lab" : "Practice guide"}
         onClose={() => select(null)}
       >
         <button aria-label="Close" onClick={() => modal.current.close()}>
           ×
         </button>
-        <Briefing key={selected} index={selected} />
+        <LiveIncident visible={selected === 0} onActive={setActive} />
+        {selected !== 0 && <Briefing key={selected} index={selected} />}
       </dialog>
     </>
   );

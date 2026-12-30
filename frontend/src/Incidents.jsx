@@ -28,7 +28,7 @@ const traces = [
   "M0 39L24 34 33 22 43 37 60 32 73 20 85 36 98 17 110 32 121 7 135 39 149 6 167 37 183 4 198 35 215 6 229 35 247 6 264 31 280 10",
 ];
 
-export function IncidentLibrary({ hidden, open }) {
+export function IncidentLibrary({ hidden, open, active }) {
   return (
     <section id="cases" hidden={hidden}>
       <small>MiniMart • Night shift</small>
@@ -36,14 +36,16 @@ export function IncidentLibrary({ hidden, open }) {
         <h2 tabIndex={-1}>
           Incident <i>library</i>
         </h2>
-        <span className="tag">03 cases / Practice mode</span>
+        <span className="tag">01 live / 02 practice</span>
       </div>
       <div className="cards">
         {cases.map(([title, brief], i) => (
           <button key={title} className="card" onClick={() => open(i)}>
             <span>
               <code>INC-00{i + 1}</code>
-              <span className="level">{i ? "Medium" : "Easy"}</span>
+              <span className="level">
+                {i ? "Practice" : active ? "In progress" : "Live lab"}
+              </span>
             </span>
             <svg
               aria-hidden="true"
@@ -58,7 +60,7 @@ export function IncidentLibrary({ hidden, open }) {
             <b>{title}</b>
             <p>{brief}</p>
             <span>
-              Open case{" "}
+              {i ? "Open case" : active ? "Resume lab" : "Open lab"}{" "}
               <em>
                 <span className="out" />
               </em>
@@ -77,7 +79,7 @@ export function Briefing({ index }) {
   if (index === "guide")
     return (
       <article>
-        <small>Practice mode</small>
+        <small>Night shift</small>
         <h2>How it works</h2>
         <p>
           Choose a case, inspect the evidence, then try to identify the fault
@@ -85,8 +87,9 @@ export function Briefing({ index }) {
           steps.
         </p>
         <p>
-          These exercises use recorded observations and written hints. They
-          leave your Docker services unchanged.
+          Starting INC-001 stops your local MiniMart backend. Repair it in a
+          terminal and verify recovery, or use Reset to end the exercise without
+          a win. INC-002 and INC-003 use recorded evidence only.
         </p>
         <a target="_blank" rel="noopener" href="http://127.0.0.1:8080/">
           MiniMart ↗
