@@ -6,7 +6,7 @@ export default defineConfig({
     strictPort: true,
     cors: false,
     proxy: {
-      "^/incidents/INC-001/(start|verify|reset)$": {
+      "^/incidents/INC-00[12]/(start|verify|reset|terminal)$": {
         target: "http://127.0.0.1:8001",
         changeOrigin: true,
       },

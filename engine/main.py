@@ -46,7 +46,7 @@ def operate(action):
     try:
         return action()
     except (DockerException, RequestException) as exc:
-        raise HTTPException(503, "Docker operation failed. Check Docker Desktop and minimart-backend.") from exc
+        raise HTTPException(503, "Docker operation failed. Check Docker Desktop and the MiniMart containers.") from exc
 
 
 @app.get("/incidents/INC-001/verify", dependencies=[Depends(exclusive)])
@@ -81,3 +81,33 @@ def reset():
         if checks["recovered"]:
             return {"incident_id": "INC-001", "status": "Recovered", "checks": checks}
     raise HTTPException(503, detail={"message": "Recovery not confirmed. Inspect failed checks.", "checks": checks})
+
+
+@app.post("/incidents/INC-001/terminal", dependencies=[Depends(exclusive)])
+def terminal(payload: dict):
+    """Run one predefined operation against the local MiniMart lab."""
+    from lab_console import dispatch
+    return operate(lambda: dispatch(payload))
+
+
+import wrong_turn
+
+
+@app.post("/incidents/INC-002/start", dependencies=[Depends(exclusive)])
+def start_wrong_turn():
+    return operate(wrong_turn.start)
+
+
+@app.get("/incidents/INC-002/verify", dependencies=[Depends(exclusive)])
+def verify_wrong_turn():
+    return operate(wrong_turn.verify)
+
+
+@app.post("/incidents/INC-002/reset", dependencies=[Depends(exclusive)])
+def reset_wrong_turn():
+    return operate(wrong_turn.reset)
+
+
+@app.post("/incidents/INC-002/terminal", dependencies=[Depends(exclusive)])
+def terminal_wrong_turn(payload: dict):
+    return operate(lambda: wrong_turn.terminal(payload))

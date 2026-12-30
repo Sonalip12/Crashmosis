@@ -36,7 +36,7 @@ export function IncidentLibrary({ hidden, open, active }) {
         <h2 tabIndex={-1}>
           Incident <i>library</i>
         </h2>
-        <span className="tag">01 live / 02 practice</span>
+        <span className="tag">02 live / 01 practice</span>
       </div>
       <div className="cards">
         {cases.map(([title, brief], i) => (
@@ -44,7 +44,7 @@ export function IncidentLibrary({ hidden, open, active }) {
             <span>
               <code>INC-00{i + 1}</code>
               <span className="level">
-                {i ? "Practice" : active ? "In progress" : "Live lab"}
+                {i === 2 ? "Practice" : active[i] ? "In progress" : "Live lab"}
               </span>
             </span>
             <svg
@@ -60,7 +60,7 @@ export function IncidentLibrary({ hidden, open, active }) {
             <b>{title}</b>
             <p>{brief}</p>
             <span>
-              {i ? "Open case" : active ? "Resume lab" : "Open lab"}{" "}
+              {i === 2 ? "Open case" : active[i] ? "Resume lab" : "Open lab"}{" "}
               <em>
                 <span className="out" />
               </em>
@@ -87,9 +87,10 @@ export function Briefing({ index }) {
           steps.
         </p>
         <p>
-          Starting INC-001 stops your local MiniMart backend. Repair it in a
-          terminal and verify recovery, or use Reset to end the exercise without
-          a win. INC-002 and INC-003 use recorded evidence only.
+          Starting INC-001 stops your local MiniMart backend. Repair it in the
+          browser terminal and verify recovery, or use Reset to end the exercise
+          without a win. INC-002 changes the Nginx route inside the frontend
+          container. INC-003 uses recorded evidence.
         </p>
         <a target="_blank" rel="noopener" href="http://127.0.0.1:8080/">
           MiniMart ↗

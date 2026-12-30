@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./live.css";
+import LabConsole from "./LabConsole";
 
 const paths = {
   backend_healthy: "API health",
@@ -7,19 +8,38 @@ const paths = {
   products_available: "Products via API",
   nginx_working: "Products via Nginx",
 };
-const slot = "crashmosis.inc001.started";
+const local = location.origin === "http://127.0.0.1:8001";
+
 function elapsed(ms) {
   const seconds = Math.max(0, Math.floor(ms / 1000));
   return [Math.floor(seconds / 60), seconds % 60]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
 }
-export default function LiveIncident({ visible, onActive }) {
+export default function LiveIncident({
+  visible,
+  onActive,
+  wrong = false,
+  blocked,
+}) {
+  const id = wrong ? "INC-002" : "INC-001";
+  const slot = wrong
+    ? "crashmosis.inc002.started"
+    : "crashmosis.inc001.started";
+  const base = "/incidents/" + id + "/";
+
   const [started, start] = useState(
     () => Number(sessionStorage.getItem(slot)) || 0,
   );
   const [now, tick] = useState(Date.now);
   const [key, setKey] = useState("");
+  const auth = local
+    ? { "X-Lab-Client": "local" }
+    : { "X-Crashmosis-Key": key.trim() };
+  const missingKey = !local && !key.trim();
+  const authError = local
+    ? "Session expired. Close the launcher and reopen Start-Crashmosis.cmd."
+    : "Paste the current engine key again.";
   const [busy, setBusy] = useState("");
   const [checks, show] = useState(null);
   const [message, say] = useState(
@@ -39,8 +59,49 @@ export default function LiveIncident({ visible, onActive }) {
     start(0);
     sessionStorage.removeItem(slot);
   }
+  const [session, setSession] = useState(0);
+  async function terminal(command) {
+    setBusy("terminal");
+    try {
+      const res = await fetch(base + "terminal", {
+        method: "POST",
+        headers: {
+          ...auth,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ command }),
+        redirect: "error",
+        signal: AbortSignal.timeout(30000),
+      });
+      const data = await res.json();
+      if (res.status === 401) {
+        setKey("");
+        say(authError);
+      }
+      if (!res.ok)
+        return res.status === 404
+          ? "Terminal unavailable. Check the engine update."
+          : typeof data.detail === "string"
+            ? data.detail
+            : "Command failed.";
+      if (
+        command === "docker start minimart-backend" ||
+        command === "nginx -s reload"
+      ) {
+        show(null);
+        say(
+          "Waiting for verification. Click Verify when the backend is ready.",
+        );
+      }
+      return data.output || "No output.";
+    } catch {
+      return "Could not confirm the result. Check the engine and run docker ps -a.";
+    } finally {
+      setBusy("");
+    }
+  }
   async function run(action) {
-    if (busy || !key.trim()) return;
+    if (busy || missingKey) return;
     if (action === "reset") {
       stop();
       finish("Reset requested");
@@ -51,13 +112,13 @@ export default function LiveIncident({ visible, onActive }) {
       action === "start"
         ? "Checking MiniMart and confirming the outage…"
         : action === "reset"
-          ? "Restoring the backend and checking recovery…"
+          ? "Restoring the lab and checking recovery…"
           : "Checking all four paths…",
     );
     try {
-      const response = await fetch("/incidents/INC-001/" + action, {
+      const response = await fetch(base + action, {
         method: action === "verify" ? "GET" : "POST",
-        headers: { "X-Crashmosis-Key": key.trim() },
+        headers: auth,
         cache: "no-store",
         redirect: "error",
         signal: AbortSignal.timeout(180000),
@@ -67,7 +128,7 @@ export default function LiveIncident({ visible, onActive }) {
         show(data.detail?.checks || null);
         if (response.status === 401) {
           setKey("");
-          say("Key rejected. Paste the current engine key again.");
+          say(authError);
           return;
         }
         say(
@@ -87,13 +148,14 @@ export default function LiveIncident({ visible, onActive }) {
       if (action === "start") {
         if (data.status !== "Triggered" || report.recovered !== false)
           throw Error();
+        setSession((n) => n + 1);
         const time = Date.now();
         sessionStorage.setItem(slot, String(time));
         tick(time);
         start(time);
         finish("");
         say(
-          "Outage confirmed. Restore the catalog in your terminal, then verify.",
+          "Outage confirmed. Restore the catalog in the lab terminal, then verify.",
         );
       } else if (action === "reset") {
         if (!healthy) throw Error();
@@ -108,12 +170,12 @@ export default function LiveIncident({ visible, onActive }) {
         say(
           healthy
             ? "All four checks passed. Ready to start."
-            : "Some checks failed. A failed API check can also hide database health.",
+            : "Some checks failed. Compare the direct API with the Nginx route.",
         );
       }
     } catch {
       say(
-        "Lab state unknown. Check the engine on port 8001 and the Vite lab config, then Verify. Use Reset if needed.",
+        "Lab state unknown. Check that the engine is running, then click Verify.",
       );
     } finally {
       setBusy("");
@@ -121,66 +183,89 @@ export default function LiveIncident({ visible, onActive }) {
   }
   return (
     <article className="live" hidden={!visible}>
-      <small>INC-001 / Local Docker lab</small>
-      <h2>The empty rack</h2>
-      <div className="clock">
-        <strong>{started ? "On shift" : result || "Standby"}</strong>
-        {started ? <time>{elapsed(now - started)}</time> : null}
-      </div>
-      <p>
-        Start stops your local MiniMart backend. Closing this window leaves the
-        outage in place. Reset ends the attempt and starts the backend.
-      </p>
-      <label>
-        Lab key
-        <input
-          type="password"
-          autoComplete="off"
-          placeholder="Paste your engine key"
-          value={key}
-          disabled={!!busy}
-          onChange={(e) => setKey(e.target.value)}
-        />
-      </label>
-      <div className="controls">
-        {["start", "verify", "reset"].map((action) => (
-          <button
-            key={action}
-            disabled={
-              !!busy || !key.trim() || (action === "start" && !!started)
-            }
-            onClick={() => run(action)}
-          >
-            {action[0].toUpperCase() + action.slice(1)}
-          </button>
-        ))}
-      </div>
-      <div role="status">{message}</div>
-      <div className="paths">
-        {Object.entries(paths).map(([k, title]) => (
-          <div key={k}>
-            {title}
-            <b data-pass={checks?.[k]}>
-              {checks?.[k] == null ? "—" : checks[k] ? "Pass" : "Fail"}
-            </b>
+      <small>{id} / Local Docker lab</small>
+      <h2>{wrong ? "Wrong turn" : "The empty rack"}</h2>
+      <div className="labgrid">
+        <div>
+          <div className="clock">
+            <strong>{started ? "On shift" : result || "Standby"}</strong>
+            {started ? <time>{elapsed(now - started)}</time> : null}
           </div>
-        ))}
-      </div>
-      <a href="http://127.0.0.1:8080/" target="_blank" rel="noopener">
-        MiniMart ↗
-      </a>
-      <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener">
-        Grafana ↗
-      </a>
-      {started && (
-        <details>
-          <summary>Get a hint</summary>
           <p>
-            Which container supplies the catalog? Include stopped containers
-            when checking Docker.
+            {blocked && !started
+              ? "Finish or reset the other live incident first."
+              : wrong
+                ? started
+                  ? "MiniMart is open, but products are missing. Compare the two routes. Type help in the lab terminal."
+                  : "Start changes the Nginx port inside your local frontend container. Closing this window leaves the fault in place. Reset restores the route without a win."
+                : started
+                  ? "The shop opens, but the shelves are empty. Find the stopped service. Reset ends your attempt."
+                  : "Start stops your local MiniMart backend. Use the lab terminal to restore it. Reset ends the attempt without a win."}
           </p>
-        </details>
-      )}
+          {!local && (
+            <label>
+              Lab key
+              <input
+                type="password"
+                autoComplete="off"
+                placeholder="Paste your engine key"
+                value={key}
+                disabled={!!busy}
+                onChange={(e) => setKey(e.target.value)}
+              />
+            </label>
+          )}
+          <div className="controls">
+            {["start", "verify", "reset"].map((action) => (
+              <button
+                key={action}
+                disabled={
+                  !!busy ||
+                  (blocked && !started) ||
+                  missingKey ||
+                  (action === "start" && !!started)
+                }
+                onClick={() => run(action)}
+              >
+                {action[0].toUpperCase() + action.slice(1)}
+              </button>
+            ))}
+          </div>
+          <div role="status">{message}</div>
+          <div className="paths">
+            {Object.entries(paths).map(([k, title]) => (
+              <div key={k}>
+                {title}
+                <b data-pass={checks?.[k]}>
+                  {checks?.[k] == null ? "—" : checks[k] ? "Pass" : "Fail"}
+                </b>
+              </div>
+            ))}
+          </div>
+          <a href="http://127.0.0.1:8080/" target="_blank" rel="noopener">
+            MiniMart ↗
+          </a>
+          <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener">
+            Grafana ↗
+          </a>
+          {Boolean(started) && (
+            <details>
+              <summary>Get a hint</summary>
+              <p>
+                {wrong
+                  ? "Can a valid Nginx configuration point to a port where nothing listens?"
+                  : "Which container supplies the catalog? Include stopped containers when checking Docker."}
+              </p>
+            </details>
+          )}
+        </div>
+        <LabConsole
+          wrong={wrong}
+          key={session}
+          request={terminal}
+          disabled={!!busy || (blocked && !started) || missingKey}
+        />
+      </div>
     </article>
   );
 }
