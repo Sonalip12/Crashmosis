@@ -513,8 +513,8 @@ function StorePreview() {
 }
 function Mentor() {
   const hints = [
-    "Does the store layout load? Compare the request for the page with the request for the products.",
-    "The gateway answered. Which service was it waiting for, and what does that service’s last log entry say?",
+    "The shop shell and catalog load separately. A working homepage can still have a broken product request.",
+    "A 502 means the gateway could not get a valid upstream response. Compare the direct API and Nginx checks to narrow it down.",
   ];
   const [count, setCount] = useState(0);
   return (
@@ -588,13 +588,13 @@ function Mentor() {
         </svg>
       </div>
       <div>
-        <small>AI mentor • Concept preview</small>
+        <small>Lab mentor • Preview</small>
         <h2>
           A little help <i>in the dark.</i>
         </h2>
         <p>
-          Stuck on an empty catalog? The mentor will offer a limited number of
-          clues and leave the diagnosis to you. Try two written hints below.
+          Stuck on an empty catalog? The mentor matches your question and lab
+          activity to three hints per attempt. Try two sample hints below.
         </p>
         <button
           className="switch"

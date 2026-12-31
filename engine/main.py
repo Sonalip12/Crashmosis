@@ -1,4 +1,5 @@
 """Crashmosis local lab API. Save as engine/main.py and use one worker."""
+import mentor
 import os
 import secrets
 from threading import Lock
@@ -52,7 +53,7 @@ def operate(action):
 @app.get("/incidents/INC-001/verify", dependencies=[Depends(exclusive)])
 def verify():
     """Check the four MiniMart paths without changing any containers."""
-    return verify_recovery()
+    return mentor.finish("INC-001", verify_recovery())
 
 
 @app.post("/incidents/INC-001/start", dependencies=[Depends(exclusive)])
@@ -67,7 +68,7 @@ def start():
     after = verify_recovery()
     if after["backend_healthy"] or after["products_available"] or after["nginx_working"]:
         raise HTTPException(409, detail={"message": "Outage unconfirmed. Run reset.", "checks": after})
-    return {**result, "checks": after}
+    return mentor.begin("INC-001", {**result, "checks": after})
 
 
 @app.post("/incidents/INC-001/reset", dependencies=[Depends(exclusive)])
@@ -79,7 +80,7 @@ def reset():
             sleep(1)
         checks = verify_recovery()
         if checks["recovered"]:
-            return {"incident_id": "INC-001", "status": "Recovered", "checks": checks}
+            return mentor.finish("INC-001", {"incident_id": "INC-001", "status": "Recovered", "checks": checks})
     raise HTTPException(503, detail={"message": "Recovery not confirmed. Inspect failed checks.", "checks": checks})
 
 
@@ -87,7 +88,7 @@ def reset():
 def terminal(payload: dict):
     """Run one predefined operation against the local MiniMart lab."""
     from lab_console import dispatch
-    return operate(lambda: dispatch(payload))
+    return mentor.observed("INC-001", payload.get("command"), operate(lambda: dispatch(payload)))
 
 
 import wrong_turn
@@ -95,22 +96,22 @@ import wrong_turn
 
 @app.post("/incidents/INC-002/start", dependencies=[Depends(exclusive)])
 def start_wrong_turn():
-    return operate(wrong_turn.start)
+    return mentor.begin("INC-002", operate(wrong_turn.start))
 
 
 @app.get("/incidents/INC-002/verify", dependencies=[Depends(exclusive)])
 def verify_wrong_turn():
-    return operate(wrong_turn.verify)
+    return mentor.finish("INC-002", operate(wrong_turn.verify))
 
 
 @app.post("/incidents/INC-002/reset", dependencies=[Depends(exclusive)])
 def reset_wrong_turn():
-    return operate(wrong_turn.reset)
+    return mentor.finish("INC-002", operate(wrong_turn.reset))
 
 
 @app.post("/incidents/INC-002/terminal", dependencies=[Depends(exclusive)])
 def terminal_wrong_turn(payload: dict):
-    return operate(lambda: wrong_turn.terminal(payload))
+    return mentor.observed("INC-002", payload.get("command"), operate(lambda: wrong_turn.terminal(payload)))
 
 
 import pressure
@@ -118,19 +119,35 @@ import pressure
 
 @app.post("/incidents/INC-003/start", dependencies=[Depends(exclusive)])
 def start_pressure():
-    return operate(pressure.start)
+    return mentor.begin("INC-003", operate(pressure.start))
 
 
 @app.get("/incidents/INC-003/verify", dependencies=[Depends(exclusive)])
 def verify_pressure():
-    return operate(pressure.verify)
+    return mentor.finish("INC-003", operate(pressure.verify))
 
 
 @app.post("/incidents/INC-003/reset", dependencies=[Depends(exclusive)])
 def reset_pressure():
-    return operate(pressure.reset)
+    return mentor.finish("INC-003", operate(pressure.reset))
 
 
 @app.post("/incidents/INC-003/terminal", dependencies=[Depends(exclusive)])
 def terminal_pressure(payload: dict):
-    return operate(lambda: pressure.terminal(payload))
+    return mentor.observed("INC-003", payload.get("command"), operate(lambda: pressure.terminal(payload)))
+
+
+@app.get("/incidents/{case}/mentor", dependencies=[Depends(exclusive)])
+def hint_history(case: str):
+    return mentor.view(case)
+
+
+@app.post("/incidents/{case}/mentor", dependencies=[Depends(exclusive)])
+def request_hint(case: str, payload: dict):
+    return mentor.ask(case, payload)
+
+
+@app.get("/incidents/{case}/pulse")
+def pulse(case: str):
+    from pulse import snapshot
+    return snapshot(case)

@@ -1,0 +1,60 @@
+.live .mentorBox {
+  margin-top: 18px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #35284b, #241b37);
+  border: 1px solid #634c84;
+}
+.live .mentorHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #e4cbff;
+}
+.live .mentorHead span,
+.live .mentorBox b {
+  font-size: 14px;
+  color: #d1ff91;
+}
+.live .mentorBox input {
+  margin: 12px 0 10px;
+  font-size: 14px;
+}
+.live .mentorBox button {
+  width: 100%;
+  background: #d9bdff;
+  color: #1f132f;
+  font-size: 14px;
+  padding: 9px;
+}
+.live .mentorBox p {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.live .mentorHead {gap:8px;flex-wrap:wrap}
+.live .mentorHead .mentorMode {
+  --signal:#ffdc83;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  border-radius:20px;
+  background:#150f24a8;
+  border:1px solid #ffffff20;
+  padding:5px 11px;
+  color:var(--signal);
+  font-size:12px;
+  line-height:1.3;
+}
+.live .mentorMode[data-mode="ai"] {--signal:#caff8d}
+.live .mentorMode[data-mode="fallback"],.live .mentorMode[data-mode="local"] {--signal:#ffb477}
+.live .mentorMode[data-mode="asking"],.live .mentorMode[data-mode="ready"] {--signal:#d5baff}
+.live .mentorMode::before {
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:currentColor;box-shadow:0 0 8px currentColor;
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) .live .mentorMode::before {animation:mentorGlow 1.7s ease-in-out infinite alternate}
+}
+@keyframes mentorGlow {from{opacity:.7;transform:scale(.9)}to{opacity:1;transform:scale(1.12);box-shadow:0 0 12px currentColor}}
+.live .mentorBox .modeIntro {border-bottom:1px solid #fff2;padding-bottom:9px}
+.live .mentorBox .mentorPrivacy {font-size:12px;color:#d8c8e9}
