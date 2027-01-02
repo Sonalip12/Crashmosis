@@ -1,6 +1,6 @@
 # Crashmosis
 
-[**Try the interactive demo**](https://shift.crashmosis.workers.dev) · [Run history](https://github.com/Sonalip12/Crashmosis/actions) · [Incident notes](./incidents)
+[**Live Demo**](https://shift.crashmosis.workers.dev) · [**Watch Demo Video**](https://drive.google.com/file/d/1S4Z3rn2j9XaqGEIWeaAkS3ih-K6PBlDZ/view) · [CI Pipeline](https://github.com/Sonalip12/Crashmosis/actions) · [Incident Documentation](./incidents)
 
 [![Crashmosis CI](https://github.com/Sonalip12/Crashmosis/actions/workflows/crashmosis-ci.yml/badge.svg)](https://github.com/Sonalip12/Crashmosis/actions/workflows/crashmosis-ci.yml)
 
