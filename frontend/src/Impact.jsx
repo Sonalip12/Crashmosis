@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 
-function Chart({ chart, cpu }) {
+export function Chart({ chart, cpu, simulated = false }) {
   const rows = cpu
     ? [["CPU", "#d7fa8a"]]
     : [
@@ -14,9 +14,9 @@ function Chart({ chart, cpu }) {
         <strong>
           {cpu ? "Backend CPU · one core" : "Product availability"}
         </strong>
-        <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener">
+        {simulated ? <span>Simulated</span> : <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener">
           Grafana ↗
-        </a>
+        </a>}
       </div>
       {rows.map(([name, color]) => {
         const samples = chart?.[name];
@@ -71,7 +71,7 @@ function Chart({ chart, cpu }) {
         );
       })}
       <div className="foot">
-        Prometheus · last 2 min · {cpu ? "30s average" : "probes can lag 15s"}
+        {simulated ? "Recent samples · 1 second apart" : <>Prometheus · last 2 min · {cpu ? "30s average" : "probes can lag 15s"}</>}
       </div>
     </div>
   );

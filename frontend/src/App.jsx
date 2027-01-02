@@ -1,6 +1,9 @@
 import React, { useLayoutEffect, useState, useRef } from "react";
 import { flushSync } from "react-dom";
-import LiveIncident from "./LiveIncident";
+import DockerIncident from "./LiveIncident";
+import Simulation from "./Simulation";
+const demo = import.meta.env.MODE === "demo";
+const LiveIncident = demo ? Simulation : DockerIncident;
 import Home from "./Home";
 import { IncidentLibrary, Briefing } from "./Incidents";
 import { startEffects } from "./motion";
@@ -105,8 +108,8 @@ export default function App() {
           <button id="guide" onClick={guide}>
             How it works
           </button>
-          <a target="_blank" rel="noopener" href="http://127.0.0.1:3000/">
-            Grafana ↗
+          <a target="_blank" rel="noopener" href={demo ? "https://github.com/Sonalip12/Crashmosis" : "http://127.0.0.1:3000/"}>
+            {demo ? "GitHub ↗" : "Grafana ↗"}
           </a>
           <button id="motion" aria-label="Pause animations">
             II
@@ -123,22 +126,22 @@ export default function App() {
       </main>
       <footer>
         <span>
-          {library
+          {demo ? "MiniMart • Browser simulation" : library
             ? "MiniMart • Local incident lab"
             : "MiniMart • Infrastructure incident lab"}
         </span>
-        <a href="http://127.0.0.1:8080/" target="_blank" rel="noopener">
-          Open local MiniMart <span className="out"></span>
+        <a href={demo ? "https://github.com/Sonalip12/Crashmosis" : "http://127.0.0.1:8080/"} target="_blank" rel="noopener">
+          {demo ? "Docker lab source" : "Open local MiniMart"} <span className="out"></span>
         </a>
       </footer>
       <dialog
         ref={modal}
         aria-label={
           selected === 0 || selected === 1 || selected === 2
-            ? "MiniMart live lab"
+            ? demo ? "MiniMart simulation" : "MiniMart live lab"
             : "Practice guide"
         }
-        onClose={() => select(null)}
+        onClose={e => { if(e.target === e.currentTarget && !e.currentTarget.open) select(null); }}
       >
         <button aria-label="Close" onClick={() => modal.current.close()}>
           ×

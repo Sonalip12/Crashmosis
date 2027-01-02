@@ -1,10 +1,11 @@
+const demo = import.meta.env.MODE === "demo";
 import React, { useState } from "react";
 import campaign from "./campaign.webp";
 function Hero() {
   return (
     <section className="hero">
       <div>
-        <small>MiniMart • Night shift</small>
+        <small>MiniMart • {demo ? "Browser simulation" : "Night shift"}</small>
         <h1 tabIndex={-1}>
           <span>Break it.</span>
           <span>Diagnose it.</span>
@@ -396,7 +397,7 @@ function Introduction() {
           part failed and how to bring it back.
         </p>
         <p>
-          Three live labs share the same MiniMart setup. Explore them without
+          Three {demo ? "simulations" : "live labs"} share the same MiniMart setup. Explore them without
           changing your running services.
         </p>
       </div>
@@ -473,9 +474,9 @@ function StorePreview() {
           className="local"
           target="_blank"
           rel="noopener"
-          href="http://127.0.0.1:8080/"
+          href={demo ? "https://github.com/Sonalip12/Crashmosis" : "http://127.0.0.1:8080/"}
         >
-          Open local store ↗
+          {demo ? "Explore Docker source ↗" : "Open local store ↗"}
         </a>
       </div>
       <div className="visual">
@@ -593,8 +594,7 @@ function Mentor() {
           A little help <i>in the dark.</i>
         </h2>
         <p>
-          Stuck on an empty catalog? The mentor matches your question and lab
-          activity to three hints per attempt. Try two sample hints below.
+          {demo ? "Each simulation includes three guided hints. Preview two below." : "Stuck on an empty catalog? The mentor matches your question and lab activity to three hints per attempt. Try two sample hints below."}
         </p>
         <button
           className="switch"
