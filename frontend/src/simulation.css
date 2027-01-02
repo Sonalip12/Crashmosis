@@ -1,0 +1,74 @@
+.sim .simTips {
+  padding: 16px;
+  background: #110e1e;
+  border-radius: 16px;
+  font-size: 14px;
+}
+.sim .simTips strong {
+  color: #d5ffa2;
+}
+.sim .simTips button {
+  display: block;
+  border: 1px solid #9885b3;
+  border-radius: 20px;
+  padding: 7px 14px;
+  margin-top: 10px;
+  color: #e9deff;
+}
+.sim .paths {
+  margin: 0;
+}
+.sim .shopLive strong {
+  color: #ddffa4;
+}
+.sim .viewShop {
+  background: #fffdf7;
+}
+.sim .viewShop iframe {
+  width: 100%;
+  height: 385px;
+  display: block;
+  border: 0;
+}
+.sim .viewShop.largeShop {
+  position: fixed;
+  inset: 4vh 4vw;
+  z-index: 80;
+  box-shadow: 0 0 0 100vmax #090611df;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.sim .largeShop iframe {
+  height: calc(100% - 38px);
+}
+.sim .expandShop {
+  background: #231b32;
+  color: #d8ff97;
+  width: 100%;
+  height: 38px;
+  font-size: 14px;
+  text-align: right;
+  padding: 0 16px;
+}
+.sim .simTips p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.sim .simTips form button {
+  background: #d6ff94;
+  color: #191024;
+}
+.sim .reply {
+  margin-top: 12px;
+  border-top: 1px solid #544869;
+  padding-top: 8px;
+}
+.sim .desk {
+  align-self: start;
+}
+.sim .desk .shell {
+  height: 350px;
+  min-height: 270px;
+  flex: none;
+}
+.sim .viewShop iframe{transform:none;position:static;pointer-events:auto}

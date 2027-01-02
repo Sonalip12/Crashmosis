@@ -1,3 +1,4 @@
+const demo = import.meta.env.MODE === "demo";
 import React from "react";
 const cases = [
   [
@@ -36,7 +37,7 @@ export function IncidentLibrary({ hidden, open, active }) {
         <h2 tabIndex={-1}>
           Incident <i>library</i>
         </h2>
-        <span className="tag">03 live labs</span>
+        <span className="tag">{demo ? "03 simulations" : "03 live labs"}</span>
       </div>
       <div className="cards">
         {cases.map(([title, brief], i) => (
@@ -44,7 +45,7 @@ export function IncidentLibrary({ hidden, open, active }) {
             <span>
               <code>INC-00{i + 1}</code>
               <span className="level">
-                {active[i] ? "In progress" : "Live lab"}
+                {active[i] ? "In progress" : demo ? "Browser demo" : "Live lab"}
               </span>
             </span>
             <svg
@@ -75,6 +76,7 @@ export function IncidentLibrary({ hidden, open, active }) {
   );
 }
 export function Briefing({ index }) {
+  if (demo && index === "guide") return <article><small>Browser simulation</small><h2>How it works</h2><p>Open a case and press Start. Watch MiniMart change, type help in the terminal and use the evidence to repair the service. Press Verify to finish.</p><p>Commands and metrics are simulated in this tab. Reset ends a run without a win. Reloading clears progress.</p></article>;
   if (index === null) return null;
   if (index === "guide")
     return (

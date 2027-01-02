@@ -34,3 +34,10 @@ dist/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Interactive demo
+dist-demo/
+.wrangler/
+.dev.vars
+.dev.vars.*
+Crashmosis-Interactive.patch

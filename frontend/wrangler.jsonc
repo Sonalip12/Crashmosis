@@ -1,0 +1,10 @@
+{
+ "name":"crashmosis-demo",
+ "main":"api/mentor.mjs",
+ "compatibility_date":"2026-01-01",
+ "assets":{"directory":"./dist-demo","run_worker_first":["/api/*"]},
+ "ratelimits":[
+ {"name":"LIMITER","namespace_id":"49251","simple":{"limit":6,"period":60}},
+ {"name":"TOTAL","namespace_id":"49252","simple":{"limit":20,"period":60}}
+ ]
+}
